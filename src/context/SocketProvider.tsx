@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import socket from "../lib/socket";
 import { SocketContext } from "./SocketContext";
@@ -31,17 +31,29 @@ export function SocketProvider({
     };
   }, [isAuthenticated]);
 
-  function joinProject(projectId: string) {
-    if (socket.connected) {
-      socket.emit("join_project", projectId);
-    }
-  }
+  // Rooms are forgotten by the server whenever the connection drops, so keep
+  // our own list and join again on every connect. This also covers opening a
+  // project before the first connection is ready.
+  const projects = useRef(new Set<string>());
 
-  function leaveProject(projectId: string) {
-    if (socket.connected) {
-      socket.emit("leave_project", projectId);
-    }
-  }
+  useEffect(() => {
+    const rejoin = () =>
+      projects.current.forEach((id) => socket.emit("join_project", id));
+    socket.on("connect", rejoin);
+    return () => {
+      socket.off("connect", rejoin);
+    };
+  }, []);
+
+  const joinProject = useCallback((projectId: string) => {
+    projects.current.add(projectId);
+    if (socket.connected) socket.emit("join_project", projectId);
+  }, []);
+
+  const leaveProject = useCallback((projectId: string) => {
+    projects.current.delete(projectId);
+    if (socket.connected) socket.emit("leave_project", projectId);
+  }, []);
 
   return (
     <SocketContext.Provider value={{ socket, joinProject, leaveProject }}>
