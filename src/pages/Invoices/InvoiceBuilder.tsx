@@ -4,7 +4,8 @@ import api from "../../lib/api";
 import { useToast } from "../../hooks/UseToast";
 import { Modal } from "../../components/ui/Modal";
 import { InvoiceLineItem } from "./InvoiceLineItem";
-import type { LineItemDraft } from "./InvoiceLineItem";
+import type { LineItemDraft, LineItemField } from "./InvoiceLineItem";
+import { ImportTimePanel } from "./ImportTimePanel";
 import type { Invoice, Project } from "../../types";
 import styles from "./InvoiceBuilder.module.css";
 
@@ -17,6 +18,11 @@ function newLineItem(): LineItemDraft {
     quantity: "1",
     unit_price: "",
   };
+}
+
+// A line the user has not touched yet
+function isBlank(item: LineItemDraft) {
+  return !item.description.trim() && !item.unit_price && !item.time_log_ids;
 }
 
 interface InvoiceBuilderProps {
@@ -41,14 +47,11 @@ export function InvoiceBuilder({
   const [taxRate, setTaxRate] = useState("0");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<LineItemDraft[]>([newLineItem()]);
+  const [isImporting, setIsImporting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  function updateItem(
-    id: string,
-    field: keyof Omit<LineItemDraft, "id">,
-    value: string,
-  ) {
+  function updateItem(id: string, field: LineItemField, value: string) {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
     );
@@ -59,7 +62,19 @@ export function InvoiceBuilder({
   }
 
   function removeItem(id: string) {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    setItems((prev) => {
+      const rest = prev.filter((item) => item.id !== id);
+      return rest.length > 0 ? rest : [newLineItem()];
+    });
+  }
+
+  function importItems(imported: Omit<LineItemDraft, "id">[]) {
+    setItems((prev) => [
+      ...prev.filter((item) => !isBlank(item)),
+      ...imported.map((item) => ({ ...item, id: crypto.randomUUID() })),
+    ]);
+    setErrors((prev) => ({ ...prev, items: "" }));
+    setIsImporting(false);
   }
 
   const subtotal = items.reduce((sum, item) => {
@@ -83,7 +98,14 @@ export function InvoiceBuilder({
     if (validItems.length === 0) next.items = "Add at least one line item";
 
     for (const item of items) {
-      if (!item.description.trim()) continue;
+      if (!item.description.trim()) {
+        // Blank typed lines are dropped, but dropping hours would go unnoticed
+        if (item.time_log_ids) {
+          next.items = "Imported lines need a description";
+          break;
+        }
+        continue;
+      }
       const q = parseFloat(item.quantity);
       if (!q || q <= 0) {
         next.items = "All line items need a valid quantity";
@@ -113,6 +135,7 @@ export function InvoiceBuilder({
             description: i.description.trim(),
             quantity: parseFloat(i.quantity) || 1,
             unit_price: parseFloat(i.unit_price) || 0,
+            time_log_ids: i.time_log_ids,
           })),
       };
 
@@ -143,6 +166,7 @@ export function InvoiceBuilder({
     setTaxRate("0");
     setNotes("");
     setItems([newLineItem()]);
+    setIsImporting(false);
     setErrors({});
     onClose();
   }
@@ -230,14 +254,34 @@ export function InvoiceBuilder({
         <div className={styles.itemsSection}>
           <div className={styles.itemsHeader}>
             <span className={styles.sectionLabel}>// Line Items</span>
-            <button
-              type="button"
-              className={styles.addItemBtn}
-              onClick={addItem}
-            >
-              + Add Line
-            </button>
+            <div className={styles.itemsActions}>
+              <button
+                type="button"
+                className={styles.addItemBtn}
+                onClick={() => setIsImporting((prev) => !prev)}
+                aria-expanded={isImporting}
+              >
+                Import unbilled time
+              </button>
+              <button
+                type="button"
+                className={styles.addItemBtn}
+                onClick={addItem}
+              >
+                + Add Line
+              </button>
+            </div>
           </div>
+
+          {isImporting && (
+            <ImportTimePanel
+              projectId={project.id}
+              currency={currency}
+              usedLogIds={items.flatMap((item) => item.time_log_ids ?? [])}
+              onImport={importItems}
+              onCancel={() => setIsImporting(false)}
+            />
+          )}
 
           <div className={styles.itemsColHeaders}>
             <span>Description</span>
@@ -254,7 +298,7 @@ export function InvoiceBuilder({
                 item={item}
                 onChange={updateItem}
                 onRemove={removeItem}
-                canRemove={items.length > 1}
+                canRemove={items.length > 1 || !!item.time_log_ids}
                 currency={currency}
               />
             ))}

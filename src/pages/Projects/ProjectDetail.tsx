@@ -3,6 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import api from "../../lib/api";
 import { useToast } from "../../hooks/UseToast";
+import { useUnbilledTime } from "../../hooks/useUnbilledTime";
+import { formatMinutes } from "../../lib/unbilledTime";
 import { KanbanBoard } from "./Kanban/KanbanBoard";
 import { InvoiceBuilder } from "../Invoices/InvoiceBuilder.tsx";
 import { PortalLinkPanel } from "./PortalLinkPanel";
@@ -17,6 +19,7 @@ export default function ProjectDetail() {
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showInvoiceBuilder, setShowInvoiceBuilder] = useState(false);
+  const unbilledMinutes = useUnbilledTime(projectId);
 
   async function fetchProject() {
     try {
@@ -90,6 +93,14 @@ export default function ProjectDetail() {
               <span className={styles.readoutLabel}>Budget</span>
               <span className={styles.readoutValue}>
                 ${project.budget.toLocaleString()}
+              </span>
+            </div>
+          )}
+          {unbilledMinutes !== null && (
+            <div className={styles.readout}>
+              <span className={styles.readoutLabel}>Unbilled</span>
+              <span className={styles.readoutValue}>
+                {formatMinutes(unbilledMinutes)}
               </span>
             </div>
           )}
