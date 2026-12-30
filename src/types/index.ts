@@ -141,6 +141,21 @@ export interface CreateTimeLogPayload {
   billable?: boolean;
 }
 
+// Billable hours that are not on an invoice yet
+export interface UnbilledTimeLog {
+  id: string;
+  task_id: string;
+  task_title: string;
+  minutes: number;
+  description: string | null;
+  logged_at: string;
+}
+
+export interface UnbilledTime {
+  logs: UnbilledTimeLog[];
+  totalMinutes: number;
+}
+
 // ─── Invoice ──────────────────────────────────────────────────────────────────
 
 export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue" | "cancelled";

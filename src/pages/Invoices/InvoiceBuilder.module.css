@@ -116,6 +116,13 @@
   justify-content: space-between;
 }
 
+.itemsActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .sectionLabel {
   font-family: var(--font-mono);
   font-size: 10px;

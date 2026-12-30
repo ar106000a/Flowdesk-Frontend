@@ -1,0 +1,132 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--hw-text-stenciled);
+  background: #0d0d0d;
+  border: 1px solid #222;
+  border-radius: 6px;
+}
+
+.message {
+  margin: 0;
+  color: var(--hw-text-dim);
+}
+
+.panel input[type="checkbox"] {
+  flex-shrink: 0;
+  accent-color: var(--hw-accent-trigger);
+}
+
+.selectAll,
+.task,
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.task {
+  font-weight: 700;
+}
+
+.entry {
+  padding-left: 22px;
+  color: var(--hw-text-dim);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #222;
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+}
+
+.rate input {
+  width: 100px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--hw-accent-lcd);
+  background: var(--hw-recessed-well);
+  border: 1px solid #000;
+  border-bottom-color: #2a2a2a;
+  border-radius: 4px;
+}
+
+.rate input:focus {
+  outline: none;
+  border-color: var(--hw-accent-lcd);
+  box-shadow: var(--hw-glow-lcd);
+}
+
+.cancelBtn,
+.importBtn {
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--hw-text-stenciled);
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.importBtn {
+  color: var(--hw-text-bright);
+  background: var(--hw-accent-trigger-dark);
+  border-color: #882200;
+}
+
+.importBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

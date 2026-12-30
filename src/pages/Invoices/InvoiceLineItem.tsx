@@ -5,15 +5,15 @@ export interface LineItemDraft {
   description: string;
   quantity: string;
   unit_price: string;
+  // Set when the line was imported from logged time
+  time_log_ids?: string[];
 }
+
+export type LineItemField = "description" | "quantity" | "unit_price";
 
 interface InvoiceLineItemProps {
   item: LineItemDraft;
-  onChange: (
-    id: string,
-    field: keyof Omit<LineItemDraft, "id">,
-    value: string,
-  ) => void;
+  onChange: (id: string, field: LineItemField, value: string) => void;
   onRemove: (id: string) => void;
   canRemove: boolean;
   currency: string;
